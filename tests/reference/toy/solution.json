@@ -1,0 +1,136 @@
+{
+ "status": "optimal",
+ "optimal": "1.840285175835755393184265681630894962865951814393818462659265156609921352916626",
+ "z": [
+  "1",
+  "-1.84028517583575539318426568163089496286595181439381846265926515660992135291663"
+ ],
+ "y": [
+  "-1.84028517583575539318426568163089496286595181439381846265926515660992135291663"
+ ],
+ "constant_residuals": [],
+ "sampled_blocks": [
+  {
+   "label": "toy",
+   "final_active": [
+    0,
+    7,
+    8,
+    9,
+    19
+   ],
+   "worst_inactive_min_eigenvalue_F": "0.06485141558421820539839507173580589798388311488902502080009990070831625416681",
+   "worst_inactive_k": 6
+  }
+ ],
+ "history": [
+  {
+   "iter": 0,
+   "gap_target": 1e-30,
+   "num_active_per_sampled_block": [
+    4
+   ],
+   "tips_added_per_sampled_block": [
+    1
+   ],
+   "inner_iterations": 195,
+   "inner_reason": "found primal-dual optimal solution",
+   "primal_objective": "1.849913351392946740823693545462913202749287609583077229651786965620540481709068",
+   "dual_objective": "1.849913351392946740823693545459745906099922858629908994778796877453986840783305",
+   "duality_gap": "8.560662170960174051130294873271245375306446431396968849467404193308124042366763e-31",
+   "pruned_per_sampled_block": [
+    0
+   ],
+   "readded_per_sampled_block": [
+    0
+   ],
+   "inner_status": "optimal"
+  },
+  {
+   "iter": 1,
+   "gap_target": 1e-30,
+   "num_active_per_sampled_block": [
+    5
+   ],
+   "tips_added_per_sampled_block": [
+    1
+   ],
+   "inner_iterations": 197,
+   "inner_reason": "found primal-dual optimal solution",
+   "primal_objective": "1.84615384615384615384615384615471634960460645143141923367142547890394125913455",
+   "dual_objective": "1.846153846153846153846153846153556088571600980093450907721637206283232438055438",
+   "duality_gap": "3.14237363105648487366421611400941128884561289074030149564748083586110309778291e-31",
+   "pruned_per_sampled_block": [
+    0
+   ],
+   "readded_per_sampled_block": [
+    0
+   ],
+   "inner_status": "optimal"
+  },
+  {
+   "iter": 2,
+   "gap_target": 1e-30,
+   "num_active_per_sampled_block": [
+    5
+   ],
+   "tips_added_per_sampled_block": [
+    0
+   ],
+   "inner_iterations": 197,
+   "inner_reason": "found primal-dual optimal solution",
+   "primal_objective": "1.8402851758357553931842656816330685578077467107631474366095576394742030634879",
+   "dual_objective": "1.840285175835755393184265681630894962865951814393818462659265156609921352916626",
+   "duality_gap": "5.905592704695265989819293476474332161350727033644520653640578200392027495532773e-31",
+   "pruned_per_sampled_block": [
+    0
+   ],
+   "readded_per_sampled_block": [
+    0
+   ],
+   "inner_status": "optimal"
+  }
+ ],
+ "options": {
+  "precision": "256",
+  "k_add_per_block": "3",
+  "write": [
+   "seed",
+   "scaling",
+   "pmp",
+   "solver",
+   "intermediate_pmp"
+  ],
+  "binding_tol": "1e-3",
+  "in_run_prune": "True",
+  "prune_patience": "3",
+  "prune_tol": "1e-3",
+  "block_rescale": "True",
+  "plateaus": [
+   {
+    "duality_gap": "1e-30",
+    "tol_tip": "1e-30"
+   }
+  ],
+  "procs": "1",
+  "max_outer_iterations": "50",
+  "max_iterations_inner": "500",
+  "seed_fallback": "empty",
+  "initial_active_from": null
+ },
+ "inner_solver": {
+  "name": "sdpb",
+  "version": "(ignored by the tests)",
+  "options": {
+   "sdpb_bin": "sdpb",
+   "pmp2sdp_bin": "pmp2sdp",
+   "mpirun_bin": "mpirun",
+   "initial_matrix_scale": "1e30",
+   "extra_args": []
+  }
+ },
+ "sliceloop": {
+  "version": "(ignored by the tests)",
+  "git": null
+ }
+}

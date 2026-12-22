@@ -1,0 +1,22 @@
+{
+	"objective":[
+		"0",
+		"-1"
+	],
+	"normalization":[
+		"1",
+		"0"
+	],
+	"constant_blocks":[
+		{
+			"label":"infinity",
+			"file":"blocks\/const_infinity.json"
+		}
+	],
+	"sampled_blocks":[
+		{
+			"label":"spin J=0",
+			"file":"blocks\/grid_spin_J_0.json"
+		}
+	]
+}

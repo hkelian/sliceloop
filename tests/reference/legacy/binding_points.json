@@ -1,0 +1,10 @@
+{
+ "cutting_plane_blocks": [
+  {
+   "label": "toy",
+   "final_active": []
+  }
+ ],
+ "seed_tol": "1e-3",
+ "source": "binding active points: rel-min-eig(c_minus_By) <= seed_tol"
+}

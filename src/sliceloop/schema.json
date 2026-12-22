@@ -1,0 +1,552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SLICE problem schema",
+  "description": "Schemas for the sliceloop problem-input format: problem.json (top-level), constant block files, and sampled block files. The root schema describes problem.json; the two block-file schemas are in $defs and can be referenced from your tooling as schema.json#/$defs/constantBlock and schema.json#/$defs/sampledBlock.",
+
+  "$ref": "#/$defs/problem",
+
+  "$defs": {
+
+    "numberString": {
+      "description": "High-precision number written as a decimal string. Matches what SDPB's JSON serialiser produces — int-like strings without a decimal point are also accepted. The driver reads them at the run's precision; the intermediate PMP carries the input strings, or numbers printed with enough digits to read back identically when the strings are no longer kept.",
+      "type": "string",
+      "pattern": "^[+-]?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))([eE][+-]?[0-9]+)?$"
+    },
+
+    "numberStringArray": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/numberString" }
+    },
+
+    "problem": {
+      "type": "object",
+      "title": "SLICE problem",
+      "description": "Top-level problem description (problem.json). Points to per-block JSON files. Multiple problem files can share the same blocks/ directory by referencing a subset of the available block files — see README §convergence-studies.",
+      "required": ["objective", "normalization", "sampled_blocks"],
+      "additionalProperties": false,
+      "properties": {
+
+        "objective": {
+          "description": "[b_0, b_1, …, b_N]. The SDP maximises b_0 + b · y.",
+          "allOf": [
+            { "$ref": "#/$defs/numberStringArray" },
+            { "minItems": 1 }
+          ]
+        },
+
+        "normalization": {
+          "description": "[n_0, n_1, …, n_N]. The constraint n · y = 1 fixes one degree of freedom (the pivot). Must be the same length as objective.",
+          "allOf": [
+            { "$ref": "#/$defs/numberStringArray" },
+            { "minItems": 1 }
+          ]
+        },
+
+        "constant_blocks": {
+          "description": "Single-point constraints, always in the active set. May be empty.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/blockEntry" },
+          "default": []
+        },
+
+        "sampled_blocks": {
+          "description": "Grid blocks with an initial active subset that the driver grows adaptively. Must contain at least one entry.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/blockEntry" },
+          "minItems": 1
+        }
+      }
+    },
+
+    "blockEntry": {
+      "type": "object",
+      "required": ["label", "file"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "description": "Free-form human-readable tag. Used in logs and in the output JSON only; the driver never inspects its contents. Must be unique within its array (constant_blocks or sampled_blocks) so it can be joined back to the input.",
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "description": "Relative path (from the directory holding problem.json) to the block's JSON file.",
+          "type": "string",
+          "minLength": 1
+        },
+        "initial_active_override": {
+          "description": "Optional. Only meaningful for sampled blocks. If present, overrides the block file's own `initial_active`; when the block file omits that key, this is the only load-time source of the start set (a runtime seed can still supply it later). Useful for convergence studies that vary the initial active set without duplicating heavy block data on disk. 0-based grid indices; same semantics as `initial_active` inside the block file.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+
+    "constantBlock": {
+      "type": "object",
+      "title": "Constant block",
+      "description": "A single F_j ⪰ 0 constraint at one special point (point at infinity, x=0, fixed-angle, …). Always active. Schema for blocks/const_<…>.json.",
+      "required": ["dim", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "dim": {
+          "description": "R (matrix size). R ≥ 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "values": {
+          "description": "values[r][s][n] = scalar string M_{rs}^n. Outer dim must equal `dim`; middle dim must equal `dim`; innermost dim is N+1 (consistent across blocks). The matrix should be symmetric: values[r][s][n] = values[s][r][n]; the driver does not enforce this but eigsy assumes symmetry.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/numberStringArray" }
+          }
+        }
+      }
+    },
+
+    "sampledBlock": {
+      "type": "object",
+      "title": "Sampled block",
+      "description": "A constraint family F_j(x_k) ⪰ 0 over a grid of x-values. Schema for blocks/grid_<…>.json.",
+      "required": ["dim", "grid_x", "samples"],
+      "additionalProperties": false,
+      "properties": {
+        "dim": {
+          "description": "R_j (matrix size). R_j ≥ 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "grid_x": {
+          "description": "x values where M_j^n has been sampled, as high-precision strings. Length n_grid.",
+          "allOf": [
+            { "$ref": "#/$defs/numberStringArray" },
+            { "minItems": 1 }
+          ]
+        },
+        "samples": {
+          "description": "samples[r][s][n][k] = scalar string M_{j,rs}^n(x_k). Outer dim = dim, middle = dim, then N+1 weight components, then n_grid (matches grid_x).",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/numberStringArray" }
+            }
+          }
+        },
+        "initial_active": {
+          "description": "Optional. 0-based grid indices the driver starts from. Must be a non-empty subset of {0, …, n_grid - 1}; duplicates are ignored (set semantics). The driver will grow this set, never shrink it. If omitted, every run must supply the start set via the entry's initial_active_override or a runtime seed (--initial-active-from) matching this block's label — the driver fails loudly at the point the missing default is actually needed.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+
+    "solution": {
+      "type": "object",
+      "title": "SLICE solution",
+      "description": "Schema for the driver's output solution.json (current names; sliceloop.results.load_solution converts older files).",
+      "required": [
+        "status",
+        "optimal",
+        "y",
+        "z",
+        "constant_residuals",
+        "sampled_blocks",
+        "history",
+        "options",
+        "inner_solver",
+        "sliceloop"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "optimal",
+            "halted",
+            "infeasible"
+          ],
+          "description": "optimal: the final plateau certified the grid. halted: the run stopped before the grid was certified, an inner solve that did not end optimal or the outer-iteration limit (see halt). infeasible: an inner solve proved the imposed problem, hence the full problem, infeasible."
+        },
+        "optimal": {
+          "description": "status optimal: the final dual objective. halted: the last good iterate's dual objective (not a converged bound), \"\" if none. infeasible: null.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/numberString"
+            },
+            {
+              "type": "string",
+              "const": ""
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "z": {
+          "description": "Full (N+1)-vector dual solution z of the last good solve, verbatim (z_0 fixed by the normalization). This is the vector that drives the F-build. Empty when there is none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/numberString"
+          }
+        },
+        "y": {
+          "description": "Partial dual vector y (N free variables, one eliminated by the normalization) of the last good solve, verbatim. For the full functional read \"z\".",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/numberString"
+          }
+        },
+        "constant_residuals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "min_eigenvalue_F"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "min_eigenvalue_F": {
+                "$ref": "#/$defs/numberString"
+              }
+            }
+          }
+        },
+        "sampled_blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "final_active",
+              "worst_inactive_min_eigenvalue_F",
+              "worst_inactive_k"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "final_active": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "worst_inactive_min_eigenvalue_F": {
+                "$ref": "#/$defs/numberString"
+              },
+              "worst_inactive_k": {
+                "type": "integer",
+                "minimum": -1
+              }
+            }
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "iter",
+              "gap_target",
+              "num_active_per_sampled_block",
+              "tips_added_per_sampled_block",
+              "inner_status",
+              "inner_reason",
+              "inner_iterations",
+              "primal_objective",
+              "dual_objective",
+              "duality_gap",
+              "wall_seconds",
+              "wall_seconds_check",
+              "pruned_per_sampled_block",
+              "readded_per_sampled_block"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "iter": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gap_target": {
+                "type": "number"
+              },
+              "num_active_per_sampled_block": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "tips_added_per_sampled_block": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "inner_status": {
+                "type": "string",
+                "enum": [
+                  "optimal",
+                  "not_converged",
+                  "infeasible"
+                ]
+              },
+              "inner_reason": {
+                "type": "string",
+                "description": "The inner solver's own words, verbatim."
+              },
+              "inner_iterations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "primal_objective": {
+                "type": "string"
+              },
+              "dual_objective": {
+                "type": "string"
+              },
+              "duality_gap": {
+                "type": "string"
+              },
+              "wall_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "wall_seconds_check": {
+                "type": "number",
+                "minimum": 0
+              },
+              "pruned_per_sampled_block": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "readded_per_sampled_block": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "filled_per_sampled_block": {
+                "type": "array",
+                "description": "Only with options.fill_negative_regions: per block, the points added with their tip because their violated region was at most that wide (not counted in tips_added_per_sampled_block).",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "options": {
+          "type": "object",
+          "description": "Everything that changes the result, always written, except fill_negative_regions and seed_thin, written only when on (\"0\" and below \"2\" are off); numbers and booleans as strings. plateaus: one {duality_gap, tol_tip} per plateau, tightest last; duality_gap ends one inner solve, tol_tip is the outer loop's tip tolerance (absolute in rescaled coordinates when block_rescale is \"True\", relative to the block's largest entry otherwise). The inner solver's own settings are under inner_solver.options.",
+          "required": [
+            "precision",
+            "plateaus",
+            "block_rescale",
+            "k_add_per_block",
+            "max_outer_iterations",
+            "max_iterations_inner",
+            "in_run_prune",
+            "prune_patience",
+            "prune_tol",
+            "write",
+            "binding_tol",
+            "seed_fallback",
+            "initial_active_from",
+            "procs"
+          ],
+          "properties": {
+            "plateaus": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "duality_gap",
+                  "tol_tip"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "duality_gap": {
+                    "type": "string"
+                  },
+                  "tol_tip": {
+                    "type": "string"
+                  },
+                  "max_iterations": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "initial_active_from": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "transfer_map": {
+              "type": "object",
+              "description": "Only with seed_fallback \"transfer\": target label -> source label, \"*\" for every block not in the seed and not listed (--transfer-from L is {\"*\": L}).",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "write": {
+              "type": "array",
+              "description": "What the run kept in its work folder besides solution.json (--write).",
+              "items": {
+                "enum": [
+                  "seed",
+                  "scaling",
+                  "pmp",
+                  "solver",
+                  "intermediate_pmp"
+                ]
+              }
+            }
+          }
+        },
+        "inner_solver": {
+          "type": "object",
+          "required": [
+            "name",
+            "version",
+            "options"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "options": {
+              "type": "object"
+            }
+          }
+        },
+        "sliceloop": {
+          "type": "object",
+          "required": [
+            "version",
+            "git"
+          ],
+          "description": "The code that produced the file: package version, and git describe of this repository when run from a checkout (else null).",
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "git": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "seed_thinning": {
+          "type": "object",
+          "description": "Only with options.seed_thin: the seed's points in the problem's blocks as read and as kept (every-th of each run of consecutive points, and the run's last).",
+          "required": ["every", "points_read", "points_kept"],
+          "additionalProperties": false,
+          "properties": {
+            "every": {"type": "integer", "minimum": 2},
+            "points_read": {"type": "integer", "minimum": 0},
+            "points_kept": {"type": "integer", "minimum": 0}
+          }
+        },
+        "seed_checks": {
+          "type": "array",
+          "description": "Only with seed checks: the grid checks made before the first solve, in the order made. kind at: at the z of sources[0]; extrapolate: at 2 z_B - z_A, sources = [A, B]. Tips only, at the first plateau's tol_tip.",
+          "items": {
+            "type": "object",
+            "required": ["kind", "sources", "tips_added_per_sampled_block", "wall_seconds"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {"type": "string", "enum": ["at", "extrapolate"]},
+              "sources": {"type": "array", "items": {"type": "string"}},
+              "tips_added_per_sampled_block": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+              "wall_seconds": {"type": "number", "minimum": 0}
+            }
+          }
+        },
+        "halt": {
+          "type": "object",
+          "description": "Present when status is not optimal: what ended the run. cause inner_solve: the inner solve described by the inner_* fields ended not optimal (absent in files written before 2026-12-07, which only halted this way). cause max_outer_iterations: the outer-iteration limit was reached; the inner_* fields describe the last solve, which was optimal.",
+          "required": [
+            "outer_iter",
+            "gap_target",
+            "inner_status",
+            "inner_reason",
+            "inner_iterations",
+            "primal_objective",
+            "dual_objective"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "cause": {
+              "type": "string",
+              "enum": [
+                "inner_solve",
+                "max_outer_iterations"
+              ]
+            },
+            "outer_iter": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gap_target": {
+              "type": "number"
+            },
+            "inner_status": {
+              "type": "string",
+              "enum": [
+                "optimal",
+                "not_converged",
+                "infeasible"
+              ]
+            },
+            "inner_reason": {
+              "type": "string"
+            },
+            "inner_iterations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "primal_objective": {
+              "type": "string"
+            },
+            "dual_objective": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

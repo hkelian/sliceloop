@@ -1,0 +1,16 @@
+{
+  "title": "SLICE: Sampled Lazy Iterative Constraint Enforcement",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "<p>SLICE (the Python package sliceloop) solves semidefinite programs whose matrix constraints must hold at every point of a fine grid, as when a constraint over a continuous range is known only through its values at chosen points. It imposes the constraints at a small, growing set of points, solves that small problem with an inner solver, checks every other grid point at high precision on interval balls, adds the most violated ones, and repeats until no grid point is violated: the result is the optimum of the whole grid, found without ever solving it.</p>",
+  "creators": [
+    {"name": "Häring, Kelian", "orcid": "0000-0001-9355-355X",
+     "affiliation": "Institute for Theoretical Physics, University of Amsterdam, 1090 GL Amsterdam, The Netherlands"}
+  ],
+  "license": "MIT",
+  "keywords": ["semidefinite programming", "semi-infinite constraints", "constraint generation", "interval arithmetic", "S-matrix bootstrap"],
+  "grants": [
+    {"id": "10.13039/501100000780::101118787"},
+    {"id": "10.13039/501100000780::101115511"}
+  ]
+}

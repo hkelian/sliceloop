@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sliceloop"
+version = "1.0.0"
+description = "SLICE: Sampled Lazy Iterative Constraint Enforcement, an outer loop for semi-infinite constraints known only through their values at chosen points, around an interchangeable inner solver (scone, SDPB)."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Kelian Häring" }]
+requires-python = ">=3.10"
+dependencies = ["python-flint>=0.9,<0.10"]
+
+[project.optional-dependencies]
+parallel = []   # kept so "sliceloop[parallel]" still installs
+# mpmath: the toy generator (examples/toy); gmpy2: tests that check the arb
+# path against the MPFR one it replaced.
+dev = ["pytest", "jsonschema", "mpmath", "gmpy2>=2.3.0"]
+
+[project.scripts]
+sliceloop = "sliceloop.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sliceloop = ["schema.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

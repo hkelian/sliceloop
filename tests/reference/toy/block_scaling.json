@@ -1,0 +1,73 @@
+{
+ "rule": "~M^n_ab = 2^-(e_a+e_b)/2 M^n_ab, e_a = 2*round(log2(max_n |M^n_aa|)/2); exp[k] = [e_1..e_dim] per grid point (constant blocks: one list); un-scale a block value C~ with C = D^-1 C~ D^-1, D = diag(2^-e_a/2)",
+ "blocks": [
+  {
+   "label": "toy",
+   "kind": "sampled",
+   "dim": 1,
+   "n_grid": 20,
+   "exp": [
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     2
+    ],
+    [
+     2
+    ],
+    [
+     2
+    ],
+    [
+     4
+    ],
+    [
+     6
+    ],
+    [
+     8
+    ],
+    [
+     12
+    ],
+    [
+     14
+    ],
+    [
+     18
+    ],
+    [
+     22
+    ],
+    [
+     26
+    ],
+    [
+     30
+    ]
+   ]
+  }
+ ]
+}

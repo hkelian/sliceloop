@@ -1,0 +1,12 @@
+{
+ "sampled_blocks": [
+  {
+   "label": "toy",
+   "final_active": [
+    8
+   ]
+  }
+ ],
+ "binding_tol": "1e-3",
+ "source": "binding active points: rel-min-eig(slack) <= binding_tol"
+}
