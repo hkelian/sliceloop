@@ -4,7 +4,7 @@ On a real problem, SLICE gives the same optimum as solving the whole grid at onc
 
 ## The problem
 
-The problem comes from E. Armanini, A. Guerrieri and K. Häring, *Tracking String Theory across Dimensions*: the minimum-α problem of the S-matrix bootstrap of maximal supergravity in d = 11, with N = 26, at 16 cut-offs L = 50, 60, …, 200.
+The problem comes from E. Armanini, A. Guerrieri and K. Häring, *Tracking String Theory across Dimensions* ([arXiv:2612.37743](https://arxiv.org/abs/2612.37743)): the minimum-α problem of the S-matrix bootstrap of maximal supergravity in d = 11, with N = 26, at 16 cut-offs L = 50, 60, …, 200.
 It has 355 variables; its sampled blocks are mostly 2×2, of 1000 grid points each; a larger cut-off adds blocks, up to 102 000 constraints at L = 200.
 Every block has the same grid, Chebyshev points of the angle $\varphi = 2\arctan\sqrt{s}$: $s_k = \tan^2(\varphi_k/2)$ with $\varphi_k = \frac{\pi}{2}\left(1 - \cos\frac{\pi k}{1001}\right)$, $k = 1, \dots, 1000$, from $s \approx 1.5 \times 10^{-11}$ to $6.7 \times 10^{10}$.
 

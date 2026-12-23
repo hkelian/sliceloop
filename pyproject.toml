@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sliceloop"
-version = "1.0.0"
+version = "1.0.1"
 description = "SLICE: Sampled Lazy Iterative Constraint Enforcement, an outer loop for semi-infinite constraints known only through their values at chosen points, around an interchangeable inner solver (scone, SDPB)."
 readme = "README.md"
 license = "MIT"

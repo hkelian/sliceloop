@@ -1,5 +1,7 @@
 # SLICE — Sampled Lazy Iterative Constraint Enforcement
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25531268.svg)](https://doi.org/10.5281/zenodo.25531268)
+
 SLICE (the Python package `sliceloop`) solves semidefinite programs whose matrix constraints must hold at every point of a fine grid, as when a constraint over a continuous range is known only through its values at chosen points.
 It imposes the constraints at a small, growing set of points, solves that small problem with an inner solver ([scone](https://github.com/andreaguerr/scone) by default, or [SDPB](https://github.com/davidsd/sdpb)), checks every other grid point at high precision on interval balls, adds the most violated ones, and repeats until no grid point is violated: the result is the optimum of the whole grid, found without ever solving it.
 
@@ -56,17 +58,17 @@ Two examples beyond polynomials, each with its README: [examples/fejer/](example
 - [Inner solvers](docs/solvers.md): scone and SDPB, MPI, containers.
 - [Output](docs/output.md): the work folder, `solution.json`, `binding_points.json`, `block_scaling.json`.
 - [Library use](docs/library.md): calling SLICE from Python; a schedule of duality gaps.
-- [Benchmark](docs/benchmark.md): SLICE against imposing the whole grid at once, on a real S-matrix bootstrap problem taken from E. Armanini, A. Guerrieri and K. Häring, *Tracking String Theory across Dimensions*.
+- [Benchmark](docs/benchmark.md): SLICE against imposing the whole grid at once, on a real S-matrix bootstrap problem taken from E. Armanini, A. Guerrieri and K. Häring, *Tracking String Theory across Dimensions*, [arXiv:2612.37743](https://arxiv.org/abs/2612.37743).
 - [Tests](docs/testing.md): how to run them and what each checks.
 
 ## Used in
 
-- E. Armanini, A. Guerrieri and K. Häring, *Tracking String Theory across Dimensions* (2026), arXiv number to follow.
+- E. Armanini, A. Guerrieri and K. Häring, *Tracking String Theory across Dimensions*, [arXiv:2612.37743](https://arxiv.org/abs/2612.37743) (2026).
 
 ## How to cite
 
 If SLICE helps your work, please cite the version you used: [CITATION.cff](CITATION.cff) holds the reference, and GitHub's *Cite this repository* gives it as APA or BibTeX.
-Every release is archived on Zenodo with its own DOI.
+Every release is archived on Zenodo with its own DOI; [10.5281/zenodo.25531268](https://doi.org/10.5281/zenodo.25531268) names all of them and leads to the latest.
 
 ## Acknowledgements
 

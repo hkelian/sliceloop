@@ -3,6 +3,13 @@
 The releases of `sliceloop`, newest first.
 Versions follow [semantic versioning](https://semver.org).
 
+## 1.0.1 (2026-12-23)
+
+Documentation and citation only; the code is that of 1.0.0.
+
+- The paper SLICE was initially built for has its arXiv number, now in the README and the benchmark page: E. Armanini, A. Guerrieri and K. Häring, *Tracking String Theory across Dimensions*, [arXiv:2612.37743](https://arxiv.org/abs/2612.37743).
+- The Zenodo DOI of all versions, [10.5281/zenodo.25531268](https://doi.org/10.5281/zenodo.25531268), in the README (a badge and *How to cite*) and in `CITATION.cff`, so that *Cite this repository* gives it.
+
 ## 1.0.0 (2026-12-22)
 
 First public release.

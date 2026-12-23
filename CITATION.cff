@@ -13,8 +13,9 @@ authors:
   - family-names: "Häring"
     given-names: "Kelian"
     orcid: "https://orcid.org/0000-0001-9355-355X"
-version: "1.0.0"
-date-released: 2026-12-22
+version: "1.0.1"
+date-released: 2026-12-23
+doi: "10.5281/zenodo.25531268"
 license: MIT
 repository-code: "https://github.com/hkelian/sliceloop"
 keywords:
@@ -30,8 +31,9 @@ preferred-citation:
     - family-names: "Häring"
       given-names: "Kelian"
       orcid: "https://orcid.org/0000-0001-9355-355X"
-  version: "1.0.0"
-  notes: "Version 1.0.0"
+  version: "1.0.1"
+  notes: "Version 1.0.1"
   year: 2026
   month: 12
   url: "https://github.com/hkelian/sliceloop"
+  doi: "10.5281/zenodo.25531268"
